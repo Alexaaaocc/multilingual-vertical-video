@@ -1,14 +1,11 @@
 1
-00:00:00,000 --> 00:00:01,600
-5600K Cool Rim Keyframe
-Clean frosted glass dispersion
+00:00:00,000 --> 00:00:02,000
+A speaker in warm light
 
 2
-00:00:01,650 --> 00:00:03,300
-Orbiting to 3200K Warm Key
-Realtime golden floor caustics
+00:00:02,000 --> 00:00:04,000
+Glass tubes above the grille
 
 3
-00:00:03,350 --> 00:00:04,750
-Seamless 60fps Shader Loop
-Ready for 9:16 social feeds
+00:00:04,000 --> 00:00:06,000
+Follow the pulse

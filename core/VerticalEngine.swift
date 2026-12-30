@@ -12,7 +12,7 @@ import AppKit
 // ============================================================================
 
 let VW = 1080, VH = 1920, VFPS = 60
-let DURATION: Double = 4.80
+let DURATION: Double = 6.00
 let TOTAL_FRAMES = Int(round(DURATION * Double(VFPS)))
 let vcs = CGColorSpaceCreateDeviceRGB()
 
@@ -30,60 +30,35 @@ func vstrokeRR(_ ctx: CGContext, _ r: CGRect, _ rad: CGFloat, _ col: CGColor, _ 
     ctx.saveGState(); ctx.addPath(vrrect(r, rad)); ctx.setStrokeColor(col); ctx.setLineWidth(lw); ctx.strokePath(); ctx.restoreGState()
 }
 
-struct LocaleSpec {
-    let code: String
-    let badge: String
-    let fontName: String?
-    let isCJK: Bool
-    let kfSectionTitle: String
-    let kf1Label: String
-    let kf2Label: String
-    let headline: String
-    let promptLabel: String
-    let promptBody: String
+let locales = ["en", "zhtw", "ja", "ko"]
+let canvas = CGRect(x: 0, y: 0, width: VW, height: VH)
+
+func artwork(_ name: String) -> CGImage {
+    let url = URL(fileURLWithPath: "assets/\(name).jpg")
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let image = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+    else { fatalError("Missing \(name).jpg. Run the renderer from the repository root.") }
+    return image
 }
 
-let locales: [LocaleSpec] = [
-    LocaleSpec(
-        code: "en", badge: "EN · Global", fontName: nil, isCJK: false,
-        kfSectionTitle: "REFERENCE KEYFRAMES",
-        kf1Label: "01 · Cool Rim 5600K", kf2Label: "02 · Warm Caustic 3200K",
-        headline: "Refractive Glass & Live Caustic Lighting",
-        promptLabel: "PROMPT SPEC",
-        promptBody: "Orbit a warm 3200K key light around a frosted dispersion prism, casting smooth golden caustic arcs across a matte slate studio floor at 60fps."
-    ),
-    LocaleSpec(
-        code: "zhtw", badge: "繁中 · TW/HK", fontName: "PingFangTC-Semibold", isCJK: true,
-        kfSectionTitle: "關鍵幀狀態對照",
-        kf1Label: "01 · 冷色輪廓光 5600K", kf2Label: "02 · 暖金焦散光 3200K",
-        headline: "光學折射玻璃與即時焦散光影",
-        promptLabel: "提示詞規範",
-        promptBody: "環繞磨砂色散稜鏡平滑旋轉 3200K 暖色主光，在霧面岩灰工作室地面投射細膩的金色焦散光弧與柔和鏡面反光。"
-    ),
-    LocaleSpec(
-        code: "ja", badge: "日本語 · JP", fontName: "HiraginoSans-W6", isCJK: true,
-        kfSectionTitle: "キーフレーム比較",
-        kf1Label: "01 · クールリム 5600K", kf2Label: "02 · ウォーム集光 3200K",
-        headline: "光学ガラス屈折とリアルタイム集光",
-        promptLabel: "プロンプト設計",
-        promptBody: "フロスト分散プリズムの周囲に3200Kの暖色キーライトを滑らかに周回させ、マットなスタジオ床面に黄金色の集光アークを描く。"
-    ),
-    LocaleSpec(
-        code: "ko", badge: "한국어 · KR", fontName: "AppleSDGothicNeo-Bold", isCJK: true,
-        kfSectionTitle: "키프레임 상태 비교",
-        kf1Label: "01 · 쿨 림 라이트 5600K", kf2Label: "02 · 웜 코스틱 3200K",
-        headline: "광학 유리 굴절과 실시간 코스틱 조명",
-        promptLabel: "프롬프트 설계",
-        promptBody: "프로스트 분산 프리즘 주위로 3200K 따뜻한 키 라이트를 부드럽게 회전시켜 매트한 스튜디오 바닥에 황금빛 반사광을 연출합니다."
-    ),
-]
+let speaker = artwork("vert_en_speaker")
+let before = artwork("desk_before"), after = artwork("desk_after")
+let lens = artwork("vert_ja_camera"), perfume = artwork("vert_ko_fragrance")
 
-func localeFont(_ spec: LocaleSpec, size: CGFloat, bold: Bool) -> CTFont {
-    if let fn = spec.fontName {
-        let f = CTFontCreateWithName(fn as CFString, size, nil)
-        return f
-    }
-    return NSFont.systemFont(ofSize: size, weight: bold ? .bold : .regular) as CTFont
+func photo(_ c: CGContext, _ img: CGImage, _ box: CGRect, radius: CGFloat = 0) {
+    let ratio = max(box.width / CGFloat(img.width), box.height / CGFloat(img.height))
+    let w = CGFloat(img.width) * ratio, h = CGFloat(img.height) * ratio
+    c.saveGState()
+    c.addPath(vrrect(box, radius)); c.clip()
+    c.translateBy(x: box.midX, y: box.midY); c.scaleBy(x: 1, y: -1)
+    c.interpolationQuality = .high
+    c.draw(img, in: CGRect(x: -w/2, y: -h/2, width: w, height: h))
+    c.restoreGState()
+}
+
+func smooth(_ t: Double, _ a: Double, _ b: Double) -> CGFloat {
+    let v = min(1, max(0, (t-a)/(b-a)))
+    return v * v * (3 - 2*v)
 }
 
 func textW(_ s: String, _ font: CTFont) -> CGFloat {
@@ -132,164 +107,164 @@ func wrapLocaleText(_ text: String, font: CTFont, maxWidth: CGFloat, isCJK: Bool
     }
 }
 
-// Procedural 3D Refractive Glass Orb & Orbiting Caustic Light Viewport
-func draw3DGlassViewport(_ ctx: CGContext, rect: CGRect, phase: Double, compact: Bool = false) {
-    ctx.saveGState(); ctx.addPath(vrrect(rect, compact ? 18 : 32)); ctx.clip()
-
-    // Deep studio stage gradient
-    let bg = CGGradient(colorsSpace: vcs, colors: [vrgba(10, 14, 26, 1), vrgba(18, 25, 44, 1), vrgba(9, 13, 24, 1)] as CFArray, locations: [0, 0.58, 1])!
-    ctx.drawLinearGradient(bg, start: CGPoint(x: rect.midX, y: rect.minY), end: CGPoint(x: rect.midX, y: rect.maxY), options: [])
-
-    let ang = phase * 2.0 * .pi
-    let warmMix = 0.5 - 0.5 * cos(ang) // 0.0 = Cool 5600K, 1.0 = Warm 3200K Caustic
-    let cx = rect.midX, cy = rect.midY - rect.height * 0.03
-    let rad = min(rect.width, rect.height) * 0.27
-
-    // Orbiting key light position
-    let lx = cx + CGFloat(cos(ang)) * rad * 1.45
-    let ly = cy + CGFloat(sin(ang) * 0.42) * rad - rad * 0.25
-
-    // Floor caustic ellipse reflection (opposite side of prism from light!)
-    let fx = cx - CGFloat(cos(ang)) * rad * 0.82
-    let fy = cy + rad * 1.18
-    ctx.saveGState()
-    ctx.translateBy(x: fx, y: fy); ctx.scaleBy(x: 1.8, y: 0.42)
-    let cR = CGFloat(56 + (251 - 56) * warmMix), cG = CGFloat(189 + (191 - 189) * warmMix), cB = CGFloat(248 + (36 - 248) * warmMix)
-    let cg = CGGradient(colorsSpace: vcs, colors: [vrgba(cR, cG, cB, 0.62), vrgba(cR, cG, cB, 0.16), vrgba(cR, cG, cB, 0.0)] as CFArray, locations: [0, 0.5, 1])!
-    ctx.drawRadialGradient(cg, startCenter: .zero, startRadius: 4, endCenter: .zero, endRadius: rad * 1.05, options: [])
-    ctx.restoreGState()
-
-    // Back orbiting light halo
-    let lg = CGGradient(colorsSpace: vcs, colors: [vrgba(255, 245, 214, 0.85), vrgba(cR, cG, cB, 0.34), vrgba(cR, cG, cB, 0.0)] as CFArray, locations: [0, 0.35, 1])!
-    ctx.drawRadialGradient(lg, startCenter: CGPoint(x: lx, y: ly), startRadius: 3, endCenter: CGPoint(x: lx, y: ly), endRadius: rad * 0.95, options: [])
-
-    // Outer frosted refractive glass sphere
-    let orbR = CGRect(x: cx - rad, y: cy - rad, width: rad * 2, height: rad * 2)
-    let og = CGGradient(colorsSpace: vcs, colors: [
-        vrgba(255, 255, 255, 0.26),
-        vrgba(cR, cG, cB, 0.22),
-        vrgba(99, 102, 241, 0.28),
-        vrgba(15, 23, 42, 0.72)
-    ] as CFArray, locations: [0, 0.35, 0.72, 1])!
-    ctx.saveGState()
-    ctx.addEllipse(in: orbR); ctx.clip()
-    ctx.drawRadialGradient(og, startCenter: CGPoint(x: cx + (lx - cx) * 0.32, y: cy + (ly - cy) * 0.32),
-                           startRadius: rad * 0.08, endCenter: CGPoint(x: cx, y: cy), endRadius: rad, options: [])
-    // Internal dispersion prism facets
-    let tri = CGMutablePath()
-    let pRot = CGFloat(ang * 0.5)
-    for k in 0..<3 {
-        let a = pRot + CGFloat(k) * (.pi * 2.0 / 3.0) - .pi / 2.0
-        let pt = CGPoint(x: cx + cos(a) * rad * 0.58, y: cy + sin(a) * rad * 0.58)
-        if k == 0 { tri.move(to: pt) } else { tri.addLine(to: pt) }
+func type(_ c: CGContext, _ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat,
+          _ color: CGColor, _ face: String, _ align: NSTextAlignment = .left) {
+    let font = CTFontCreateWithName(face as CFString, size, nil)
+    let lines = wrapLocaleText(s, font: font, maxWidth: 960, isCJK: face.hasPrefix("PingFang") || face.hasPrefix("Hiragino"))
+    if lines.count > 1 {
+        for (i, line) in lines.enumerated() {
+            type(c, line, x, y + CGFloat(i) * size * 1.18, size, color, face, align)
+        }
+        return
     }
-    tri.closeSubpath()
-    ctx.addPath(tri); ctx.setFillColor(vrgba(255, 255, 255, 0.14)); ctx.fillPath()
-    ctx.addPath(tri); ctx.setStrokeColor(vrgba(cR, cG, cB, 0.78)); ctx.setLineWidth(compact ? 1.5 : 2.6); ctx.strokePath()
-    ctx.restoreGState()
-
-    // Crisp Fresnel glass rim highlight
-    ctx.setStrokeColor(vrgba(255, 255, 255, 0.55)); ctx.setLineWidth(compact ? 1.4 : 2.4)
-    ctx.strokeEllipse(in: orbR)
-
-    if !compact {
-        let pill = CGRect(x: rect.minX + 26, y: rect.minY + 26, width: 196, height: 42)
-        vfillRR(ctx, pill, 21, vrgba(15, 23, 42, 0.72))
-        vstrokeRR(ctx, pill, 21, vrgba(255, 255, 255, 0.18), 1.0)
-        ctx.setFillColor(vrgba(52, 211, 153, 1)); ctx.fillEllipse(in: CGRect(x: pill.minX + 18, y: pill.midY - 5, width: 10, height: 10))
-        let sec = Int(floor(phase * DURATION))
-        let fr  = Int(floor((phase * DURATION - Double(sec)) * 60.0))
-        drawVText(ctx, String(format: "00:0%d:%02d · 60fps", sec, fr), x: pill.minX + 38, cy: pill.midY,
-                  font: NSFont.monospacedSystemFont(ofSize: 15, weight: .semibold) as CTFont, color: vrgba(248, 250, 252, 1))
-    }
-    ctx.restoreGState()
+    let width = textW(s, font)
+    let x0 = align == .center ? x - width / 2 : (align == .right ? x - width : x)
+    let right: CGFloat = y + size / 2 >= 1180 ? 940 : 1040
+    precondition(x0 >= 38 && x0 + width <= right && y - size / 2 >= 96 && y + size / 2 <= 1720,
+                 "Text outside safe area: \(s) at \(x0) + \(width)")
+    drawVText(c, s, x: x, cy: y, font: font, color: color, align: align)
 }
 
-func drawVerticalFrame(_ ctx: CGContext, spec: LocaleSpec, t: Double, showSafeZone: Bool) {
-    let phase = (t / DURATION).truncatingRemainder(dividingBy: 1.0)
-    let warmMix = 0.5 - 0.5 * cos(phase * 2.0 * .pi)
+func rule(_ c: CGContext, _ a: CGPoint, _ b: CGPoint, _ width: CGFloat, _ color: CGColor) {
+    c.setStrokeColor(color); c.setLineWidth(width)
+    c.move(to: a); c.addLine(to: b); c.strokePath()
+}
 
-    // Editorial warm-white gallery paper backdrop
-    ctx.setFillColor(vrgba(248, 249, 252, 1))
-    ctx.fill(CGRect(x: 0, y: 0, width: VW, height: VH))
-
-    // 1. Top Brand Wordmark + Locale Pill (above Reels/Shorts top safe zone y=96)
-    let headerY: CGFloat = 128
-    vfillRR(ctx, CGRect(x: 68, y: headerY - 20, width: 40, height: 40), 12, vrgba(15, 23, 42, 1))
-    ctx.setStrokeColor(vrgba(251, 191, 36, 1)); ctx.setLineWidth(2.2)
-    ctx.strokeEllipse(in: CGRect(x: 78, y: headerY - 10, width: 20, height: 20))
-    drawVText(ctx, "LUMEN · STUDIO", x: 122, cy: headerY, font: NSFont.systemFont(ofSize: 22, weight: .bold) as CTFont, color: vrgba(15, 23, 42, 1))
-
-    let bPill = CGRect(x: CGFloat(VW) - 68 - 168, y: headerY - 21, width: 168, height: 42)
-    vfillRR(ctx, bPill, 21, vrgba(255, 255, 255, 1))
-    vstrokeRR(ctx, bPill, 21, vrgba(203, 213, 225, 1), 1.4)
-    drawVText(ctx, spec.badge, x: bPill.midX, cy: bPill.midY, font: localeFont(spec, size: 16, bold: true), color: vrgba(30, 41, 59, 1), align: .center)
-
-    // 2. Hero 3D Animated Viewport
-    let heroR = CGRect(x: 68, y: 192, width: 944, height: 706)
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -18), blur: 36, color: vrgba(15, 23, 42, 0.16))
-    vfillRR(ctx, heroR, 32, vrgba(15, 23, 42, 1))
-    ctx.restoreGState()
-    draw3DGlassViewport(ctx, rect: heroR, phase: phase, compact: false)
-
-    // 3. Dual Reference Keyframes Strip
-    drawVText(ctx, spec.kfSectionTitle, x: 72, cy: 948, font: localeFont(spec, size: 16, bold: true), color: vrgba(100, 116, 139, 1))
-    let kfW: CGFloat = 456, kfH: CGFloat = 216
-    let kf1R = CGRect(x: 68, y: 978, width: kfW, height: kfH)
-    let kf2R = CGRect(x: 68 + kfW + 32, y: 978, width: kfW, height: kfH)
-
-    for (idx, info) in [(0.04, kf1R, spec.kf1Label, 1.0 - warmMix), (0.50, kf2R, spec.kf2Label, warmMix)].enumerated() {
-        let isDom = info.3 >= 0.5
-        vfillRR(ctx, info.1, 24, vrgba(255, 255, 255, 1))
-        vstrokeRR(ctx, info.1, 24, isDom ? vrgba(15, 23, 42, 0.9) : vrgba(226, 232, 240, 1), isDom ? 3.0 : 1.5)
-        let th = CGRect(x: info.1.minX + 12, y: info.1.minY + 12, width: info.1.width - 24, height: 144)
-        draw3DGlassViewport(ctx, rect: th, phase: info.0, compact: true)
-        drawVText(ctx, info.2, x: info.1.minX + 18, cy: info.1.maxY - 28, font: localeFont(spec, size: 16.5, bold: idx >= 0 && isDom), color: vrgba(15, 23, 42, 1))
+let mono = "Menlo-Bold"
+let paper = vrgba(249, 246, 237), charcoal = vrgba(30, 30, 27)
+func sound(_ c: CGContext, _ t: Double) {
+    let amber = vrgba(255, 155, 78)
+    vfillRR(c, canvas, 0, vrgba(17,16,15))
+    type(c, "AUDIO     /     01", 64, 155, 35, amber, mono)
+    type(c, "Sound", 52, 332, 224, paper, "HelveticaNeue-Bold")
+    type(c, "in focus.", 52, 529, 224, paper, "HelveticaNeue-Bold")
+    let inset = 55 - 32 * (1 - cos(t * .pi / 3)) / 2
+    photo(c, speaker, CGRect(x: inset, y: 678, width: 1080 - 2*inset, height: 742), radius: 32)
+    let count = 65
+    for i in 0..<count {
+        let x = Double(i) / Double(count-1)
+        let wave = sin(t * 2 * .pi + 13 * x) * cos(t * .pi + 7 * x)
+        let h = 12 + 130 * sin(.pi*x) * (0.12 + abs(wave))
+        vfillRR(c, CGRect(x: 68 + 13 * Double(i), y: 1550 - h/2, width: 7, height: h), 3, amber)
     }
+    type(c, "TUBE SPEAKER    /    STUDY 01", 66, 1682, 30, paper, mono)
+}
 
-    // 4. Localized Editorial Headline + Prompt Specification Card (kept well above y=1740 bottom safe zone!)
-    let titleFont = localeFont(spec, size: spec.isCJK ? 38 : 36, bold: true)
-    let titleLines = wrapLocaleText(spec.headline, font: titleFont, maxWidth: 920, isCJK: spec.isCJK)
-    var curY: CGFloat = 1258
-    for line in titleLines.prefix(2) {
-        drawVText(ctx, line, x: 72, cy: curY, font: titleFont, color: vrgba(15, 23, 42, 1))
-        curY += 50
+func room(_ c: CGContext, _ t: Double) {
+    let green = vrgba(31, 74, 55), red = vrgba(169, 62, 27)
+    let p = smooth(t, 1.25, 3.20) - smooth(t, 4.7, 5.95)
+    vfillRR(c, canvas, 0, paper)
+    type(c, "居家研究室    /    02", 62, 158, 40, green, "PingFangTC-Semibold")
+    type(c, "換一盞燈", 54, 337, 158, green, "PingFangTC-Semibold")
+    type(c, "換個心情。", 55, 520, 158, green, "PingFangTC-Semibold")
+    let box = CGRect(x: 52, y: 675, width: 976, height: 805)
+    // Both photos share one fixed registration. Slide the boundary over the desk.
+    let edge = 936 - 800 * p
+    c.saveGState()
+    c.addPath(vrrect(box, 14)); c.clip()
+    let imageRect = CGRect(x: -315, y: 675, width: 1432, height: 805)
+    photo(c, before, imageRect)
+    c.saveGState(); c.clip(to: CGRect(x: edge, y: 675, width: 1080, height: 805))
+    photo(c, after, imageRect); c.restoreGState()
+    rule(c, CGPoint(x: edge, y: 675), CGPoint(x: edge, y: 1480), 6, paper)
+    c.setFillColor(paper); c.fillEllipse(in: CGRect(x: edge-50, y: 1026, width: 100, height: 100))
+    for sign in [-1.0, 1.0] {
+        for d in [-1.0, 1.0] {
+            rule(c, CGPoint(x: edge + sign*28, y: 1076), CGPoint(x: edge+sign*12, y: 1076+d*16), 6, green)
+        }
     }
+    c.restoreGState()
+    type(c, "改造前", 62, 1592, 54, green, "PingFangTC-Semibold")
+    type(c, "改造後", 919, 1592, 54, red, "PingFangTC-Semibold", .right)
+    vfillRR(c, CGRect(x: 276, y: 1587, width: 421, height: 7), 3, vrgba(206,203,188))
+    vfillRR(c, CGRect(x: 276, y: 1587, width: 421*p, height: 7), 3, red)
+}
 
-    let cardY = max(1366, curY + 14)
-    let pCard = CGRect(x: 68, y: cardY, width: 944, height: 312)
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: vrgba(15, 23, 42, 0.06))
-    vfillRR(ctx, pCard, 28, vrgba(255, 255, 255, 1))
-    ctx.restoreGState()
-    vstrokeRR(ctx, pCard, 28, vrgba(226, 232, 240, 1), 1.5)
-
-    drawVText(ctx, spec.promptLabel, x: pCard.minX + 32, cy: pCard.minY + 42, font: localeFont(spec, size: 15, bold: true), color: vrgba(99, 102, 241, 1))
-
-    // Subtle animated progress bar inside prompt card header
-    let barBg = CGRect(x: pCard.maxX - 180, y: pCard.minY + 38, width: 148, height: 8)
-    vfillRR(ctx, barBg, 4, vrgba(241, 245, 249, 1))
-    vfillRR(ctx, CGRect(x: barBg.minX, y: barBg.minY, width: max(12, barBg.width * CGFloat(phase)), height: 8), 4, vrgba(99, 102, 241, 1))
-
-    let bodyFont = localeFont(spec, size: spec.isCJK ? 25.5 : 24.5, bold: false)
-    let bodyLines = wrapLocaleText(spec.promptBody, font: bodyFont, maxWidth: pCard.width - 68, isCJK: spec.isCJK)
-    for (li, bl) in bodyLines.prefix(4).enumerated() {
-        drawVText(ctx, bl, x: pCard.minX + 32, cy: pCard.minY + 98 + CGFloat(li) * 46, font: bodyFont, color: vrgba(51, 65, 85, 1))
+func optics(_ c: CGContext, _ t: Double) {
+    let ice = vrgba(117,229,234)
+    vfillRR(c, canvas, 0, vrgba(17,23,28))
+    photo(c, lens, CGRect(x: 0, y: 390, width: 1080, height: 1080))
+    type(c, "光学図鑑", 55, 207, 127, paper, "HiraginoSans-W6")
+    type(c, "03", 1000, 209,  90, ice, mono, .right)
+    type(c, "レンズの中をのぞく。", 65, 339, 46, ice, "HiraginoSans-W3")
+    let p = smooth(t,0.65,2.75) - smooth(t,3.50,5.65)
+    let cx = 242 + 537 * p, cy = 1010 - 145 * p
+    let loupe = CGRect(x: cx - 152, y: cy - 152, width: 304, height: 304)
+    c.saveGState(); c.addEllipse(in: loupe); c.clip()
+    photo(c, lens, CGRect(x: -cx * 0.85, y: 390 - (cy - 390)*0.85, width: 1998, height: 1998))
+    c.restoreGState()
+    c.setLineWidth(5); c.setStrokeColor(ice); c.strokeEllipse(in: loupe)
+    for k in 0..<60 {
+        let a = Double(k) * .pi / 30 + t * .pi / 3
+        let length = k % 5 == 0 ? 188.0 : 173.0
+        rule(c, CGPoint(x: cx + cos(a)*161, y: cy + sin(a)*161),
+             CGPoint(x: cx + cos(a)*length, y: cy + sin(a)*length), k % 5 == 0 ? 4 : 2, ice)
     }
+    type(c, "前玉", 64, 1592, 52, paper, "HiraginoSans-W6")
+    type(c, "後玉", 905, 1592, 52, paper, "HiraginoSans-W6", .right)
+    for i in 0...40 {
+        let x = 225.0 + 13.1 * Double(i)
+        let h = i % 5 == 0 ? 26.0 : 12.0
+        rule(c, CGPoint(x:x, y:1592-h), CGPoint(x:x, y:1592+h), 4, ice)
+    }
+    let x = 225 + 524*p
+    rule(c, CGPoint(x:x, y:1536), CGPoint(x:x, y:1648), 10, paper)
+}
 
-    // Optional Social Platform UI Safe-Zone QA Overlay (--safe-zone)
+func scent(_ c: CGContext, _ t: Double) {
+    let ink = vrgba(71, 51, 77)
+    photo(c, perfume, canvas)
+    let p = 0.5 - 0.5 * cos(t * .pi/3)
+    type(c, "Soft light", 540, 271, 190, ink, "Baskerville-Italic", .center)
+    type(c, "빛으로 빚은 향", 540, 470, 64, ink, "AppleSDGothicNeo-Regular", .center)
+    // Two counter-rotating glints travel on a parametric oval around the bottle.
+    c.saveGState()
+    c.translateBy(x: 540, y: 950); c.rotate(by: -0.34 + 0.14*p)
+    c.setStrokeColor(vrgba(255,255,255,0.88)); c.setLineWidth(4)
+    c.strokeEllipse(in: CGRect(x:-474, y:-312, width:948, height:624))
+    for i in 0...1 {
+        let a = t * .pi/3 * (i == 0 ? 1 : -1) + Double(i) * .pi
+        let x = cos(a)*474, y = sin(a)*312
+        let star = CGMutablePath()
+        for j in 0..<8 {
+            let r = j % 2 == 0 ? 37.0 : 10.0
+            let pt = CGPoint(x:x + r*cos(Double(j) * .pi/4), y:y + r*sin(Double(j) * .pi/4))
+            if j == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
+        }
+        star.closeSubpath(); c.addPath(star); c.setFillColor(vrgba(255,255,255)); c.fillPath()
+    }
+    c.restoreGState()
+    let words = ["부드러운 빛", "은은한 잔향", "투명한 순간"]
+    let phases = [smooth(t,0.0,0.42) - smooth(t,1.64,2.0),
+                  smooth(t,2.0,2.42) - smooth(t,3.64,4.0),
+                  smooth(t,4.0,4.42) - smooth(t,5.64,6.0)]
+    for (word, a) in zip(words, phases) where a > 0 {
+        c.saveGState(); c.setAlpha(a)
+        type(c, word, 540, 1540 + (1-a)*45, 70, ink, "AppleSDGothicNeo-SemiBold", .center)
+        c.restoreGState()
+    }
+    type(c, "EAU DE PARFUM    /    04", 540, 1680, 28, ink, mono, .center)
+}
+
+func drawVerticalFrame(_ c: CGContext, spec: String, t: Double, showSafeZone: Bool) {
+    switch spec {
+    case "en": sound(c,t)
+    case "zhtw": room(c,t)
+    case "ja": optics(c,t)
+    case "ko": scent(c,t)
+    default: preconditionFailure("Unknown locale")
+    }
     if showSafeZone {
-        ctx.setFillColor(vrgba(239, 68, 68, 0.18))
-        ctx.fill(CGRect(x: 0, y: 1720, width: VW, height: 200)) // Bottom caption/audio bar exclusion
-        ctx.fill(CGRect(x: 940, y: 1180, width: 140, height: 540)) // Right engagement icons exclusion
-        vstrokeRR(ctx, CGRect(x: 60, y: 96, width: 960, height: 1620), 16, vrgba(16, 185, 129, 0.9), 3.0)
+        c.setFillColor(vrgba(239,68,68,0.26))
+        c.fill(CGRect(x:0,y:0,width:1080,height:96))
+        c.fill(CGRect(x:0,y:1720,width:1080,height:200))
+        c.fill(CGRect(x:940,y:1180,width:140,height:540))
     }
 }
 
-func renderLocale(_ spec: LocaleSpec, outDir: String, demoDir: String, showSafeZone: Bool) {
-    let mp4Path = "\(outDir)/showcase_\(spec.code).mp4"
-    let gifPath = "\(demoDir)/vertical_\(spec.code).gif"
+func renderLocale(_ spec: String, outDir: String, demoDir: String, showSafeZone: Bool) {
+    let mp4Path = "\(outDir)/showcase_\(spec).mp4"
+    let gifPath = "\(demoDir)/vertical_\(spec).gif"
     try? FileManager.default.removeItem(atPath: mp4Path)
 
     let writer = try! AVAssetWriter(outputURL: URL(fileURLWithPath: mp4Path), fileType: .mp4)
@@ -307,30 +282,41 @@ func renderLocale(_ spec: LocaleSpec, outDir: String, demoDir: String, showSafeZ
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
         kCVPixelBufferWidthKey as String: VW, kCVPixelBufferHeightKey as String: VH
     ])
-    writer.add(input); writer.startWriting(); writer.startSession(atSourceTime: .zero)
+    writer.add(input); guard writer.startWriting() else { fatalError("Unable to start writer") }; writer.startSession(atSourceTime: .zero)
     let pool = adaptor.pixelBufferPool!
 
-    let gw = 324, gh = 576, gifStep = 4
-    let gifDest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: gifPath) as CFURL, UTType.gif.identifier as CFString, TOTAL_FRAMES / gifStep, nil)!
+    let gw = 324, gh = 576, gifStep = 5
+    let gifDest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: gifPath) as CFURL, UTType.gif.identifier as CFString, (spec == "reel" ? locales.count : 1) * TOTAL_FRAMES / gifStep, nil)!
     CGImageDestinationSetProperties(gifDest, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
-    let gifProps = [kCGImagePropertyGIFDictionary: [
-        kCGImagePropertyGIFDelayTime: Double(gifStep) / Double(VFPS),
-        kCGImagePropertyGIFUnclampedDelayTime: Double(gifStep) / Double(VFPS)
-    ]] as CFDictionary
-
-    for f in 0..<TOTAL_FRAMES {
+    let frameCount = spec == "reel" ? TOTAL_FRAMES * locales.count : TOTAL_FRAMES
+    for f in 0..<frameCount {
         autoreleasepool {
-            while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.002) }
+            while !input.isReadyForMoreMediaData { precondition(writer.status == .writing); Thread.sleep(forTimeInterval: 0.002) }
             var pbOpt: CVPixelBuffer?; CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pbOpt)
-            guard let pb = pbOpt else { return }
+            guard let pb = pbOpt else { fatalError("Pixel buffer unavailable") }
             CVPixelBufferLockBaseAddress(pb, [])
             let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb)!, width: VW, height: VH, bitsPerComponent: 8,
                                 bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: vcs,
                                 bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)!
             ctx.translateBy(x: 0, y: CGFloat(VH)); ctx.scaleBy(x: 1, y: -1)
-            drawVerticalFrame(ctx, spec: spec, t: Double(f) / Double(VFPS), showSafeZone: showSafeZone)
+            let localFrame = f % TOTAL_FRAMES
+            let t = Double(localFrame) / Double(VFPS)
+            let index = f / TOTAL_FRAMES
+            drawVerticalFrame(ctx, spec: spec == "reel" ? locales[index] : spec, t: t, showSafeZone: showSafeZone)
+            if spec == "reel" && t > DURATION - 0.55 {
+                let progress = smooth(t, DURATION - 0.55, DURATION)
+                ctx.saveGState()
+                ctx.translateBy(x: 0, y: canvas.height * (1 - progress))
+                drawVerticalFrame(ctx, spec: locales[(index + 1) % locales.count], t: 0, showSafeZone: showSafeZone)
+                ctx.restoreGState()
+            }
 
             if f % gifStep == 0, let fullImg = ctx.makeImage() {
+                // GIF durations are whole centiseconds. Preserve the six-second loop.
+                let ticks = ((f + gifStep) * 100 / VFPS) - (f * 100 / VFPS)
+                let gifProps = [kCGImagePropertyGIFDictionary: [
+                    kCGImagePropertyGIFDelayTime: Double(ticks) / 100
+                ]] as CFDictionary
                 let gctx = CGContext(data: nil, width: gw, height: gh, bitsPerComponent: 8, bytesPerRow: 0,
                                      space: vcs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
                 gctx.interpolationQuality = .high
@@ -338,18 +324,31 @@ func renderLocale(_ spec: LocaleSpec, outDir: String, demoDir: String, showSafeZ
                 if let gImg = gctx.makeImage() { CGImageDestinationAddImage(gifDest, gImg, gifProps) }
             }
             CVPixelBufferUnlockBaseAddress(pb, [])
-            adaptor.append(pb, withPresentationTime: CMTime(value: Int64(f), timescale: Int32(VFPS)))
+            guard adaptor.append(pb, withPresentationTime: CMTime(value: Int64(f), timescale: Int32(VFPS))) else { fatalError("Frame encode failed") }
         }
     }
     input.markAsFinished()
     let sem = DispatchSemaphore(value: 0); writer.finishWriting { sem.signal() }; sem.wait()
-    CGImageDestinationFinalize(gifDest)
-    print("[VerticalEngine OK] \(spec.code) -> \(mp4Path) + \(gifPath)")
+    guard writer.status == .completed, CGImageDestinationFinalize(gifDest) else { fatalError("Export failed") }
+    print("[VerticalEngine OK] \(spec) -> \(mp4Path) + \(gifPath)")
 }
 
 let args = CommandLine.arguments
 let showSafe = args.contains("--safe-zone")
-let filterLocale = args.firstIndex(of: "--locale").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
-for spec in locales where (filterLocale == nil || filterLocale == spec.code) {
-    renderLocale(spec, outDir: "output", demoDir: "demos", showSafeZone: showSafe)
+let reel = args.contains("--reel")
+var selected = reel ? ["reel"] : locales
+if let index = args.firstIndex(of: "--locale") {
+    guard !reel, index+1 < args.count, locales.contains(args[index+1]) else {
+        fputs("Expected --locale en|zhtw|ja|ko\n", stderr)
+        exit(2)
+    }
+    selected = [args[index+1]]
+}
+let destination = showSafe ? "output/qa" : "output"
+let gifDir = showSafe || reel ? destination : "demos"
+for dir in [destination, gifDir] {
+    try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+}
+for spec in selected {
+    renderLocale(spec, outDir: destination, demoDir: gifDir, showSafeZone: showSafe)
 }
