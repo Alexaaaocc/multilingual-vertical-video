@@ -1,0 +1,4 @@
+beat,start_frame,end_frame,action
+01_cool_rim_establish,0,96,Establish 5600K cool rim lighting and highlight Keyframe 01 card
+02_orbit_to_warm_caustic,96,198,Orbit key light 180 deg to 3200K golden caustic peak on Keyframe 02
+03_seamless_return_loop,198,288,Complete 360 deg light orbit back to frame 0 for zero-hitch loop
