@@ -8,7 +8,7 @@
 
 ![Four 9:16 ad templates in motion across English, Traditional Chinese, Japanese, and Korean](demos/templates_showcase.gif)
 
-<sub>Gallery (EN) · Walkthrough (繁體中文) · Compare (日本語) · Custom Swatch (한국어)</sub>
+<sub>Carousel (EN) · Walkthrough (繁體中文) · Compare (日本語) · Custom (한국어)</sub>
 
 [Agent skill](SKILL.md) · [Templates](references/templates.md) · [Custom layout](references/custom-layout.md) · [Earlier motion studies](references/legacy.md)
 

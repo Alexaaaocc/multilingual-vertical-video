@@ -8,7 +8,7 @@
 
 ![四套 9:16 广告模板分别以英文、繁體中文、日本語、한국어 渲染演示](demos/templates_showcase.gif)
 
-<sub>联动轮播 (EN) · 操作演示 (繁體中文) · 同图多风格 (日本語) · 自由换色 (한국어)</sub>
+<sub>多图轮播 (EN) · 交互演示 (繁體中文) · 前后对比 (日本語) · 质感色板 (한국어)</sub>
 
 [Agent Skill](SKILL.md) · [模板说明](references/templates.md) · [自定义版式](references/custom-layout.md) · [早期动效研究](references/legacy.md)
 
