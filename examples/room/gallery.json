@@ -1,0 +1,127 @@
+{
+  "brand": "media/brand.png",
+  "secondsPerItem": 1.6666666666666667,
+  "slideSeconds": 0.3,
+  "outroSeconds": 2,
+  "headline": {
+    "en": "Ideas → Home Posters",
+    "zh-TW": "靈感 → 家居海報",
+    "ja": "アイデア → インテリアポスター",
+    "ko": "아이디어 → 인테리어 포스터"
+  },
+  "styleTitle": {
+    "en": "Visual style",
+    "zh-TW": "畫面風格",
+    "ja": "画風",
+    "ko": "표현 방식"
+  },
+  "promptTitle": {
+    "en": "Prompt",
+    "zh-TW": "提示詞",
+    "ja": "プロンプト",
+    "ko": "프롬프트"
+  },
+  "button": {
+    "en": "Make a poster",
+    "zh-TW": "製作海報",
+    "ja": "ポスターを作る",
+    "ko": "포스터 만들기"
+  },
+  "styles": [
+    {
+      "id": "flat",
+      "name": {
+        "en": "Graphic",
+        "zh-TW": "平面插畫",
+        "ja": "平面イラスト",
+        "ko": "평면 일러스트"
+      }
+    },
+    {
+      "id": "iso",
+      "name": {
+        "en": "Isometric",
+        "zh-TW": "等角場景",
+        "ja": "アイソメ図",
+        "ko": "등각 투시도"
+      }
+    },
+    {
+      "id": "studio",
+      "name": {
+        "en": "Studio",
+        "zh-TW": "棚拍光影",
+        "ja": "スタジオ撮影",
+        "ko": "스튜디오 사진"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "morning",
+      "image": "media/morning.webp",
+      "style": "flat",
+      "prompt": {
+        "en": "A striped coffee cup, an arched window and a quiet sea at dawn. Use warm flat colours, bold shapes and a deep green vase.",
+        "zh-TW": "清晨的海邊，拱窗前放一只條紋咖啡杯和深綠花瓶。用暖色塊描繪窗外的海面、初升的太陽和簡潔的桌上靜物。",
+        "ja": "海辺の夜明け。アーチ窓の前に縞模様のカップと深緑の花瓶を置く。朝日と海を温かな色の面で描く。",
+        "ko": "해 뜨는 바닷가의 아치형 창문 앞에 줄무늬 커피잔과 짙은 녹색 꽃병을 둔다. 따뜻한 색면으로 아침 바다를 그린다."
+      }
+    },
+    {
+      "id": "nook",
+      "image": "media/nook.webp",
+      "style": "iso",
+      "prompt": {
+        "en": "Build a miniature reading nook. Place a mint sofa beside a round oak table, two plants and a sunny corner window.",
+        "zh-TW": "以等角視角畫出迷你閱讀角。薄荷綠沙發旁放一張圓形木桌和兩盆綠植，讓光線從轉角的大窗灑進室內。",
+        "ja": "読書コーナーを斜め上から描く。ミント色のソファと丸い木のテーブル、二つの鉢植えを窓辺に並べる。",
+        "ko": "작은 독서 공간을 비스듬히 내려다본다. 민트색 소파와 둥근 나무 탁자, 화분 두 개를 햇살이 드는 창가에 배치한다."
+      }
+    },
+    {
+      "id": "day",
+      "image": "media/day.webp",
+      "style": "studio",
+      "prompt": {
+        "en": "Light an orange table lamp from the left. Keep its glossy curve and brass pull in focus against a pale wall.",
+        "zh-TW": "讓陽光從左側照亮橘色檯燈。背景用淺色牆面，保留燈罩的圓弧光澤、黃銅開關拉繩和木桌上的兩本書。",
+        "ja": "左から差す光でオレンジ色のランプを照らす。白い壁を背景に、丸い光沢と真鍮のチェーンを際立たせる。",
+        "ko": "왼쪽에서 들어오는 햇살로 주황색 조명을 비춘다. 밝은 벽을 배경으로 둥근 갓의 광택과 황동 줄을 선명하게 담는다."
+      }
+    },
+    {
+      "id": "chair",
+      "image": "media/chair.webp",
+      "style": "flat",
+      "prompt": {
+        "en": "Draw a deep green armchair with a striped cushion. Add a yellow rug and a dark pendant lamp. Use large blocks of colour.",
+        "zh-TW": "深綠色單人沙發上放一個條紋抱枕，搭配圓形黃地毯和深色吊燈。用大面積色塊表現柔和的午後光線。",
+        "ja": "深緑の椅子に縞模様のクッションを置く。黄色いラグと黒い照明を添え、大きな色の面で午後の光を描く。",
+        "ko": "짙은 녹색 안락의자에 줄무늬 쿠션을 놓는다. 노란 러그와 검은 펜던트 조명을 더해 넓은 색면으로 오후를 표현한다."
+      }
+    },
+    {
+      "id": "desk",
+      "image": "media/desk.webp",
+      "style": "iso",
+      "prompt": {
+        "en": "Show a compact home office from above. Pair a lavender chair with a wood desk, books and a potted plant.",
+        "zh-TW": "從斜上方看一間小巧的書房。淺紫色座椅搭配木質書桌，窗邊放書架和盆栽，地面鋪一張暖色條紋地毯。",
+        "ja": "小さな書斎を斜め上から見る。薄紫の椅子と木の机を組み合わせ、窓辺の本棚と鉢植えで空間を整える。",
+        "ko": "작은 서재를 비스듬히 내려다본다. 연보라색 의자와 나무 책상을 놓고 창가에 책장과 화분을 배치한다."
+      }
+    },
+    {
+      "id": "night",
+      "image": "media/night.webp",
+      "style": "studio",
+      "prompt": {
+        "en": "A teal lamp casts a pool of gold on a wooden desk. Keep the wall dark blue and show a glint of warm brass.",
+        "zh-TW": "深藍色牆面前，一盞藍綠色檯燈在木桌上投下金色的光暈。保留黃銅表面的細小反光與書本的輪廓。",
+        "ja": "深い青の壁を背景に、青緑のランプが木の机に金色の光を落とす。真鍮の小さな輝きと本の形を残す。",
+        "ko": "짙은 파란 벽 앞에서 청록색 조명이 나무 책상 위에 금빛을 드리운다. 황동의 작은 반짝임과 책의 윤곽을 살린다."
+      }
+    }
+  ]
+}

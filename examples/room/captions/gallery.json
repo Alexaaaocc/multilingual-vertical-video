@@ -1,0 +1,44 @@
+{
+  "item.morning": {
+    "en": "A window by the sea",
+    "zh-TW": "窗外的海",
+    "ja": "海辺の窓",
+    "ko": "바닷가 창문"
+  },
+  "item.nook": {
+    "en": "A quiet reading nook",
+    "zh-TW": "安靜的閱讀角",
+    "ja": "読書の時間",
+    "ko": "조용한 독서 공간"
+  },
+  "item.day": {
+    "en": "A lamp in the sun",
+    "zh-TW": "日光下的檯燈",
+    "ja": "陽だまりのランプ",
+    "ko": "햇살 속의 조명"
+  },
+  "item.chair": {
+    "en": "A favourite chair",
+    "zh-TW": "最喜歡的椅子",
+    "ja": "お気に入りの椅子",
+    "ko": "좋아하는 의자"
+  },
+  "item.desk": {
+    "en": "A place to work",
+    "zh-TW": "在家工作的角落",
+    "ja": "小さな仕事部屋",
+    "ko": "작은 작업 공간"
+  },
+  "item.night": {
+    "en": "A glow after dark",
+    "zh-TW": "夜裡的一盞燈",
+    "ja": "夜を照らす光",
+    "ko": "밤을 밝히는 빛"
+  },
+  "cta": {
+    "en": "Design a home poster",
+    "zh-TW": "製作家居海報",
+    "ja": "ポスターを作る",
+    "ko": "포스터 만들기"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Multilingual Vertical Video"
+  short_description: "Render multilingual 9:16 videos locally on a Mac"
+  default_prompt: "Use $multilingual-vertical-video to make a 9:16 video from my assets. Choose a template or code a custom layout, then preview and render the requested languages."

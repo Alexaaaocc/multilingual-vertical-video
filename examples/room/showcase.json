@@ -1,0 +1,8 @@
+{
+  "brand": "media/brand.png",
+  "stills": ["media/day.webp", "media/night.webp"],
+  "seconds": 8.866666666666667,
+  "highlightStart": 3.0,
+  "highlightEnd": 3.8,
+  "keepAudio": true
+}

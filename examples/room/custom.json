@@ -1,0 +1,79 @@
+{
+  "brand": "media/brand.png",
+  "secondsPerItem": 1.3,
+  "slideSeconds": 0.24,
+  "head1": {
+    "en": "One chair.",
+    "zh-TW": "一張椅子，",
+    "ja": "ひとつの椅子、",
+    "ko": "의자 하나,"
+  },
+  "head2": {
+    "en": "Six fabrics.",
+    "zh-TW": "六種布料。",
+    "ja": "六つの生地。",
+    "ko": "여섯 가지 원단."
+  },
+  "items": [
+    {
+      "image": "media/fabric0.webp",
+      "color": "#27806a",
+      "name": {
+        "en": "Moss linen",
+        "zh-TW": "苔綠亞麻",
+        "ja": "モスグリーンのリネン",
+        "ko": "모스 그린 리넨"
+      }
+    },
+    {
+      "image": "media/fabric1.webp",
+      "color": "#c25a3a",
+      "name": {
+        "en": "Rust corduroy",
+        "zh-TW": "磚紅燈芯絨",
+        "ja": "赤茶のコーデュロイ",
+        "ko": "러스트 코듀로이"
+      }
+    },
+    {
+      "image": "media/fabric2.webp",
+      "color": "#487caa",
+      "name": {
+        "en": "Blue twill",
+        "zh-TW": "霧藍斜紋布",
+        "ja": "ブルーのツイル",
+        "ko": "블루 트윌"
+      }
+    },
+    {
+      "image": "media/fabric3.webp",
+      "color": "#8b537d",
+      "name": {
+        "en": "Plum check",
+        "zh-TW": "梅紫格紋布",
+        "ja": "プラムのチェック",
+        "ko": "플럼 체크"
+      }
+    },
+    {
+      "image": "media/fabric4.webp",
+      "color": "#c39863",
+      "name": {
+        "en": "Oat bouclé",
+        "zh-TW": "燕麥色圈圈紗",
+        "ja": "生成りのブークレ",
+        "ko": "오트밀 부클레"
+      }
+    },
+    {
+      "image": "media/fabric5.webp",
+      "color": "#3b4961",
+      "name": {
+        "en": "Navy weave",
+        "zh-TW": "海軍藍織紋布",
+        "ja": "紺の織り生地",
+        "ko": "네이비 직조 원단"
+      }
+    }
+  ]
+}

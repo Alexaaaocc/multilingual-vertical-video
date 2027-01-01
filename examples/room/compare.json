@@ -1,0 +1,83 @@
+{
+  "brand": "media/brand.png",
+  "address": "room06.example",
+  "button": {
+    "en": "Explore styles",
+    "zh-TW": "探索更多風格",
+    "ja": "スタイルを選ぶ",
+    "ko": "스타일 둘러보기"
+  },
+  "sketch": "media/lineart.webp",
+  "instruction": {
+    "en": "Keep the lamp sketch. Change only the poster style.",
+    "zh-TW": "保留檯燈草圖的輪廓，只改變海報的視覺風格。",
+    "ja": "ランプの輪郭はそのままに、ポスターの画風だけを変える。",
+    "ko": "조명 스케치는 그대로 두고 포스터의 스타일만 바꿔 주세요."
+  },
+  "intro": 2.0,
+  "secondsPerLook": 1.4,
+  "slideSeconds": 0.28,
+  "outroSeconds": 2.2,
+  "looks": [
+    {
+      "id": "sun",
+      "name": {
+        "en": "Linen",
+        "zh-TW": "暖白",
+        "ja": "生成り",
+        "ko": "린넨"
+      },
+      "image": "media/sun.webp"
+    },
+    {
+      "id": "ink",
+      "name": {
+        "en": "Ink",
+        "zh-TW": "墨色",
+        "ja": "墨絵",
+        "ko": "수묵"
+      },
+      "image": "media/ink.webp"
+    },
+    {
+      "id": "pop",
+      "name": {
+        "en": "Pop",
+        "zh-TW": "普普",
+        "ja": "ポップ",
+        "ko": "팝아트"
+      },
+      "image": "media/pop.webp"
+    },
+    {
+      "id": "dusk",
+      "name": {
+        "en": "Dusk",
+        "zh-TW": "暮色",
+        "ja": "夕暮れ",
+        "ko": "노을"
+      },
+      "image": "media/dusk.webp"
+    },
+    {
+      "id": "mono",
+      "name": {
+        "en": "Mono",
+        "zh-TW": "黑白",
+        "ja": "白黒",
+        "ko": "흑백"
+      },
+      "image": "media/mono.webp"
+    },
+    {
+      "id": "studio",
+      "name": {
+        "en": "Studio",
+        "zh-TW": "棚拍",
+        "ja": "写真",
+        "ko": "사진"
+      },
+      "image": "media/day.webp"
+    }
+  ]
+}

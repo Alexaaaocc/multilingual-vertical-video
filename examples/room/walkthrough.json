@@ -1,0 +1,106 @@
+{
+  "seconds": 14,
+  "enter": 0.6,
+  "styleOpen": 1.97,
+  "pickStyle": 2.93,
+  "styleClose": 3.5,
+  "dimensionOpen": 3.65,
+  "pickDimension": 4.86,
+  "dimensionClose": 6.3,
+  "send": 6.7,
+  "render": 7.22,
+  "move": 8.33,
+  "done": 9.1,
+  "endStart": 11.666666666666666,
+  "brand": "media/brand.png",
+  "address": "room06.example",
+  "hero": "media/day.webp",
+  "sketch": "media/lineart.webp",
+  "button": {
+    "en": "Explore styles",
+    "zh-TW": "探索更多風格",
+    "ja": "スタイルを選ぶ",
+    "ko": "스타일 둘러보기"
+  },
+  "headline": {
+    "en": "From sketch to poster",
+    "zh-TW": "把草圖變成家居海報",
+    "ja": "スケッチをポスターに",
+    "ko": "스케치를 포스터로"
+  },
+  "label": {
+    "en": "Poster studio",
+    "zh-TW": "海報工作室",
+    "ja": "ポスター制作",
+    "ko": "포스터 작업실"
+  },
+  "placeholder": {
+    "en": "Describe the poster you imagine…",
+    "zh-TW": "描述你心中的海報⋯",
+    "ja": "作りたいポスターのイメージを入力…",
+    "ko": "원하는 포스터를 설명해 주세요…"
+  },
+  "request": {
+    "en": "Make a warm studio poster from this sketch. Keep the rounded shade, the brass pull and the soft light on the table.",
+    "zh-TW": "把這張草圖做成暖色調的家居海報。保留圓弧燈罩、黃銅開關拉繩，以及木桌上柔和的光影。",
+    "ja": "スケッチを温かな色合いのポスターに。丸いシェードと真鍮のチェーン、木の机に広がる柔らかな光を残す。",
+    "ko": "이 스케치로 따뜻한 색감의 포스터를 만들어 주세요. 둥근 갓과 황동 줄, 나무 책상 위에 번지는 은은한 빛을 살려 주세요."
+  },
+  "styleLabel": {
+    "en": "Style",
+    "zh-TW": "風格",
+    "ja": "画風",
+    "ko": "스타일"
+  },
+  "formatLabel": {
+    "en": "Format",
+    "zh-TW": "比例",
+    "ja": "比率",
+    "ko": "비율"
+  },
+  "go": {
+    "en": "Create",
+    "zh-TW": "製作",
+    "ja": "作成",
+    "ko": "만들기"
+  },
+  "result": {
+    "en": "Your poster",
+    "zh-TW": "你的海報",
+    "ja": "ポスター",
+    "ko": "나의 포스터"
+  },
+  "doneLabel": {
+    "en": "Ready!",
+    "zh-TW": "完成！",
+    "ja": "完成！",
+    "ko": "완성!"
+  },
+  "styles": [
+    {
+      "en": "Graphic",
+      "zh-TW": "平面插畫",
+      "ja": "平面イラスト",
+      "ko": "평면 일러스트"
+    },
+    {
+      "en": "Isometric",
+      "zh-TW": "等角場景",
+      "ja": "アイソメ図",
+      "ko": "등각 투시도"
+    },
+    {
+      "en": "Studio",
+      "zh-TW": "棚拍光影",
+      "ja": "スタジオ撮影",
+      "ko": "스튜디오 사진"
+    }
+  ],
+  "choice": 2,
+  "formatChoices": [
+    "1:1",
+    "4:3",
+    "16:9"
+  ],
+  "formatChoice": 2
+}

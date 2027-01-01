@@ -1,56 +1,56 @@
-# Four vertical motion studies
+# Multilingual Vertical Video
 
-Four six-second layouts share a 60 fps timeline. The English study animates a waveform under a speaker. The Traditional Chinese version compares two desk setups with a slider. The Japanese version moves a loupe across a lens. The Korean version pairs soft typography with orbiting highlights.
+**One timeline, four languages.** Render 9:16 product videos on a Mac with native Swift. Give your AI agent copy and assets to fill a template, or let it write a new layout and reuse the same renderer.
 
-用同一套节奏编排四种竖屏设计。每条作品有独立的主题、版式和字幕，也可以连成一条 24 秒短片。
+**同一条视频，四种语言。** 把素材和文案交给 AI，直接套用现成模板，或让它按你的想法用 Swift 编排画面和动效。渲染、排版和导出在 Mac 本地完成。
 
-<table>
-  <tr>
-    <td width="25%" align="center">
-      <img src="demos/vertical_en.gif" width="100%" alt="English 9:16 Showcase" /><br/>
-      <sub><b>English (EN)</b><br/>Audio waveform</sub>
-    </td>
-    <td width="25%" align="center">
-      <img src="demos/vertical_zhtw.gif" width="100%" alt="Traditional Chinese 9:16 Showcase" /><br/>
-      <sub><b>繁體中文 (zh-TW)</b><br/>居家改造對照</sub>
-    </td>
-    <td width="25%" align="center">
-      <img src="demos/vertical_ja.gif" width="100%" alt="Japanese 9:16 Showcase" /><br/>
-      <sub><b>日本語 (JA)</b><br/>レンズの断面</sub>
-    </td>
-    <td width="25%" align="center">
-      <img src="demos/vertical_ko.gif" width="100%" alt="Korean 9:16 Showcase" /><br/>
-      <sub><b>한국어 (KO)</b><br/>향수와 빛</sub>
-    </td>
-  </tr>
-</table>
+![The same six works, style selector and prompts in English, Traditional Chinese, Japanese and Korean](demos/gallery.gif)
 
-[Swift renderer](core/VerticalEngine.swift) · [Storyboard](examples/beats.csv) · [Agent instructions](SKILL.md)
+English · 繁體中文 · 日本語 · 한국어
 
-## Render on macOS
+[Agent skill](SKILL.md) · [Templates](references/templates.md) · [Custom layout](references/custom-layout.md) · [Earlier motion studies](references/legacy.md)
 
-Run from the repository root with Xcode Command Line Tools installed. The bundled artwork is local. Each 1080 × 1920 MP4 is silent. The smaller GIFs are previews.
+## Try it on macOS
+
+Install Xcode Command Line Tools if needed. Run these commands from the repository root. The first run compiles the renderer. The included Room 06 project is fictional and works offline.
 
 ```sh
-mkdir -p output
-swiftc -O core/VerticalEngine.swift -o output/vertical_engine
-./output/vertical_engine
+bash render.sh --template gallery --lang all --preview --out output/review
+bash render.sh --template gallery --lang all --render --out output/films
 ```
 
-| Command | Result |
-| --- | --- |
-| `./output/vertical_engine --locale ja` | One edition in `output/` and its preview in `demos/`. Choose `en`, `zhtw`, `ja` or `ko`. |
-| `./output/vertical_engine --reel` | Four scenes with sliding transitions in `output/showcase_reel.mp4` |
-| `./output/vertical_engine --locale ja --safe-zone` | A review copy with overlay guides in `output/qa/` |
+Find four 1080 × 1920 H.264 MP4s and their timing reports in `output/films`. The default is 60 fps. Use `--fps 30` for 30 fps, or `--lang ja,ko` to export a subset. Use a fresh output directory for each revision.
 
-## Check the timing and layout
+## Pick a starting point
 
-The SRT files are separate sample captions. The English file supplies the cut points. The other tracks describe their own scenes. The Python linter estimates text width, so check the rendered layout as well.
+![Gallery, showcase, walkthrough, comparison and an original fabric selector](demos/layouts.jpg)
+
+| Template | What moves | Project |
+| --- | --- | --- |
+| `gallery` · 联动轮播 | The artwork, selected style, checkmark and prompt change together. | [JSON](examples/room/gallery.json) |
+| `showcase` · 作品展示 | A clip or a pair of images plays above two references and scrolling copy. | [JSON](examples/room/showcase.json) |
+| `walkthrough` · 操作演示 | A cursor selects options, submits a request and reveals the result. | [JSON](examples/room/walkthrough.json) |
+| `compare` · 同图多风格 | The source stays fixed while the active tab and output change. | [JSON](examples/room/compare.json) |
+| `custom` · 自由排版 | A chair changes fabric as a selection ring moves between swatches. | [Swift](Templates/Custom.swift) |
+
+## Use your own material
+
+Copy [the example project](examples/room) into a working directory. Change the logo, artwork, localized strings and closing action. Pass `--project /path/to/project`. The agent prepares translations. The renderer reads each locale from the project and measures text with Core Text.
 
 ```sh
-python3 scripts/verify_beats.py examples/beats.csv --fps 60 --frames 360
-python3 scripts/lint_subtitles.py --master examples/subtitles/EN.srt examples/subtitles/zh-TW.srt examples/subtitles/JA.srt examples/subtitles/KO.srt
-swift scripts/breakdown_video.swift output/showcase_en.mp4 output/breakdown_sheet.png
+bash render.sh --template gallery --project examples/room --lang all --check
+bash render.sh --template gallery --lang ja --fps 30 --render \
+  --captions captions/gallery.json --out output/ja
 ```
 
-Replace the example art with cleared material before adapting a scene for a client. Check names, device screens, metadata and captions before publishing.
+Use `--guides` with `--preview` for example overlay margins. Captions are optional SRT sidecars linked to scene events. The sample is silent. Supply your own compatible audio with `--audio /path/to/file.m4a`. See the [template guide](references/templates.md) for local video input, timing and export options.
+
+## Ask your agent
+
+> 用我的六组产品图做一条竖屏轮播。换图时同步更新选中项和说明，结尾放购买按钮。英文、繁中、日文和韩文用同一条时间线，各导出一条视频。
+
+> Design a new 9:16 layout for my collection. Let the product fill the frame, slide each colour label into place, and render English and Japanese editions.
+
+For a new composition, start with [Custom.swift](Templates/Custom.swift) in a working copy. The native renderer handles timing, drawing, encoding and read-back. No browser, Python or FFmpeg is required for this path.
+
+[MIT license](LICENSE) · [Original renderer and optional audit scripts](references/legacy.md)
